@@ -1,513 +1,553 @@
-import React, { useState } from 'react';
-import { BookOpen, CheckCircle, XCircle, Brain, ArrowRight, Star, HelpCircle, Activity, ChevronRight, RefreshCw, Clock, Search } from 'lucide-react';
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>英文語法實驗室 - V-ing & V-ed</title>
+  
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- 載入 React 核心庫 -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  
+  <!-- 載入 Babel 編譯器 (讓瀏覽器能直接看懂 JSX)，並鎖定穩定版本 -->
+  <script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
 
-// -----------------------------------------------------------------------------
-// Data & Content
-// -----------------------------------------------------------------------------
-
-const topics = [
-  {
-    id: 'participles',
-    title: '現在分詞 vs. 過去分詞',
-    shortTitle: '分詞大對決',
-    icon: <Activity size={20} />,
-    color: 'blue',
-    description: 'V-ing (主動/令人...) 與 V-ed (被動/感到...) 的核心差異。',
-    content: {
-      explanation: [
-        {
-          title: '基本概念：動作的方向',
-          text: '分詞雖然長得像動詞，但在這裡當形容詞用。',
-          comparison: {
-            left: { label: '現在分詞 (V-ing)', desc: '主動的動作 / 令人產生某種感覺的', example: 'The game is exciting. (遊戲令人興奮)' },
-            right: { label: '過去分詞 (V-ed)', desc: '被動的動作 / 感到某種感覺的', example: 'I am excited. (我感到興奮)' }
-          }
-        },
-        {
-          title: '快速判斷法',
-          text: '看主詞是「給予感覺的人事物」還是「接受感覺的人」。通常事物令人... (V-ing)，人感到... (V-ed)，但這不是絕對，重點在於「主動 vs 被動」。'
-        }
-      ],
-      quiz: [
-        {
-          question: "The news was very ______.",
-          options: [
-            { text: "surprising", correct: true, feedback: "正確！新聞是「令人」驚訝的來源 (主動)。" },
-            { text: "surprised", correct: false, feedback: "錯誤。新聞本身不會「感到」驚訝。" }
-          ]
-        },
-        {
-          question: "The ______ leaves covered the ground.",
-          options: [
-            { text: "falling", correct: false, feedback: "Falling leaves 指正在飄落的葉子，但覆蓋地面的通常是已經掉落的。" },
-            { text: "fallen", correct: true, feedback: "正確！Fallen leaves 指「已經掉落」的落葉 (完成/被動狀態)。" }
-          ]
-        },
-        {
-          question: "I felt ______ after reading the report.",
-          options: [
-            { text: "confusing", correct: false, feedback: "這表示「我」這個人令人困惑，但在這裡是描述我的感受。" },
-            { text: "confused", correct: true, feedback: "正確！我覺得「感到」困惑 (接收感覺)。" }
-          ]
-        }
-      ]
+  <!-- 全域 CSS 樣式 -->
+  <style>
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
     }
-  },
-  {
-    id: 'gerund_vs_participle',
-    title: '動名詞 vs. 現在分詞',
-    shortTitle: 'V-ing 雙胞胎',
-    icon: <Brain size={20} />,
-    color: 'emerald',
-    description: '都是 V-ing，到底是在當名詞 (Gerund) 還是形容詞 (Participle)？',
-    content: {
-      explanation: [
-        {
-          title: '核心差異：功能不同',
-          text: '雖然拼法一樣，但骨子裡的基因不同。',
-          comparison: {
-            left: { label: '動名詞 (Gerund)', desc: '功能 = 名詞。表示「用途」或「這件事本身」。', example: 'A sleeping bag (一個睡袋 = a bag for sleeping)' },
-            right: { label: '現在分詞 (Participle)', desc: '功能 = 形容詞/進行式。表示「正在...」的狀態。', example: 'A sleeping baby (一個正在睡的嬰兒 = a baby is sleeping)' }
-          }
-        },
-        {
-          title: '神奇口訣：換換看',
-          text: '試著把 V-ing 換位置或加字：\n1. 能改成 "for V-ing" 嗎？ -> 動名詞 (用途)\n2. 能改成 "is V-ing" 嗎？ -> 現在分詞 (動作)'
-        }
-      ],
-      quiz: [
-        {
-          question: "Look at the ______ dog!",
-          hint: "狗正在跑嗎？還是這是個用來跑的狗？",
-          options: [
-            { text: "running (現在分詞)", correct: true, feedback: "正確！因為 The dog is running. (動作進行中)" },
-            { text: "running (動名詞)", correct: false, feedback: "錯誤。如果這是動名詞，意思會變成「跑步專用狗」。" }
-          ]
-        },
-        {
-          question: "I need a pair of ______ shoes.",
-          hint: "鞋子正在跑嗎？還是這是用來跑的鞋子？",
-          options: [
-            { text: "running (現在分詞)", correct: false, feedback: "錯誤。鞋子本身不會自己跑。" },
-            { text: "running (動名詞)", correct: true, feedback: "正確！這是指 shoes FOR running (用途)。" }
-          ]
-        },
-        {
-          question: "______ is my favorite hobby.",
-          hint: "這裡當主詞。",
-          options: [
-            { text: "Swimming (現在分詞)", correct: false, feedback: "分詞當形容詞用，不能直接當主詞。" },
-            { text: "Swimming (動名詞)", correct: true, feedback: "正確！這裡把「游泳」這件事當成一個名詞概念。" }
-          ]
-        }
-      ]
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
     }
-  },
-  {
-    id: 'past_tense_vs_pp',
-    title: '過去式 vs. 過去分詞',
-    shortTitle: 'V-ed 雙胞胎',
-    icon: <Clock size={20} />,
-    color: 'orange',
-    description: '長得一模一樣，到底是「做動作」還是「被...」？',
-    content: {
-      explanation: [
-        {
-          title: '最大的陷阱：誰是動詞？',
-          text: '這兩個詞形通常相同 (played/played)，但在句子中的地位完全不同。',
-          comparison: {
-            left: { label: '過去式 (Past Tense)', desc: '它是國王 (主要動詞)。\n主詞 + V-ed。\n表示過去發生了某動作。', example: 'The girl invited her friends. (女孩邀請了她的朋友)' },
-            right: { label: '過去分詞 (P.P.)', desc: '它是隨從 (形容詞/修飾語)。\n名詞 + V-ed...\n表示「被...的」。', example: 'The girl invited to the party is shy. (被邀請去派對的女孩很害羞)' }
-          }
-        },
-        {
-          title: '黃金判斷法則：尋找動詞',
-          text: '看到一個 V-ed 時，先別急著翻譯成「做了...」。\n先往後看，**句後面還有沒有另一個動詞？**\n\n1. 如果後面沒有動詞 -> 這個 V-ed 就是過去式動詞。\n2. 如果後面還有一個動詞 (如 is, was, did) -> 前面這個 V-ed 90% 是過去分詞 (形容詞)，翻譯成「被...的」。'
-        }
-      ],
-      quiz: [
-        {
-          question: "The car ______ yesterday was expensive.",
-          hint: "往後看，句子後面還有一個動詞 'was' 嗎？",
-          options: [
-            { text: "repaired (過去式)", correct: false, feedback: "錯誤。如果這是過去式，句意變成「車子修理了昨天」，而且後面還有一個動詞 was，一句不能有兩個國王。" },
-            { text: "repaired (過去分詞)", correct: true, feedback: "正確！這裡是形容詞：The car (which was) repaired yesterday. (昨天被修的那台車) 是很貴的。" }
-          ]
-        },
-        {
-          question: "The student ______ the question quickly.",
-          hint: "句子後面還有其他動詞嗎？",
-          options: [
-            { text: "answered (過去式)", correct: true, feedback: "正確！這句後面沒有別的動詞了，所以 answered 就是主要動詞：學生回答了問題。" },
-            { text: "answered (過去分詞)", correct: false, feedback: "錯誤。如果是過去分詞，意思會變成「被回答的學生...」，且句子會缺少動詞。" }
-          ]
-        },
-        {
-          question: "The boy ______ by the dog cried loudly.",
-          hint: "看看句尾，有個 cried (哭了)。那 bitten 是什麼？",
-          options: [
-            { text: "bitten (過去式)", correct: false, feedback: "錯誤。男孩不能主動 'bitten' (咬) 狗，且後面已有動詞 cried。" },
-            { text: "bitten (過去分詞)", correct: true, feedback: "正確！The boy (who was) bitten by the dog... (被狗咬的那個男孩) 大聲哭了。" }
-          ]
-        }
-      ]
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-  },
-  {
-    id: 'modifiers',
-    title: 'V-ing 的修飾語：形容詞還是副詞？',
-    shortTitle: '誰來修飾 V-ing',
-    icon: <HelpCircle size={20} />,
-    color: 'purple',
-    description: '到底要用 Good cooking 還是 Cooking well？解析混合型態。',
-    content: {
-      explanation: [
-        {
-          title: '這取決於 V-ing 的「成份」',
-          text: 'V-ing 是一個光譜，有的偏向名詞，有的偏向動詞。',
-          comparison: {
-            left: { label: '偏向名詞 (動名詞)', desc: '當我們把動作視為一個「事件」或「類別」時。用形容詞 (Adj) 修飾。', example: 'His loud singing annoyed me. (他那大聲的歌唱/歌聲)' },
-            right: { label: '偏向動詞 (保留動詞力)', desc: '當我們強調「動作的執行方式」時。用副詞 (Adv) 修飾。', example: 'Singing loudly, he walked in. (大聲地唱著歌)' }
-          }
-        },
-        {
-          title: '深度解析：混合性質',
-          text: '如果是複合名詞 (Compound Noun)，絕對用形容詞（如 heavy smoking）。\n如果是動名詞片語受詞，通常用副詞（如 eating quickly）。\n\n口訣：看位置。在冠詞/所有格後面常接形容詞；在動詞位置常接副詞。'
-        }
-      ],
-      quiz: [
-        {
-          question: "His ______ driving caused the accident.",
-          hint: "這裡有 'His' (所有格)，把 driving 當成一個名詞事件。",
-          options: [
-            { text: "careless (形容詞)", correct: true, feedback: "正確！所有格 + 形容詞 + 動名詞。強調「他那粗心的駕駛行為」。" },
-            { text: "carelessly (副詞)", correct: false, feedback: "錯誤。如果你說 He was driving carelessly 就可以，但在 His 之後通常接名詞詞組。" }
-          ]
-        },
-        {
-          question: "______ regularly is good for health.",
-          hint: "這裡 Exercising 保留了動詞力量（做運動這個動作）。",
-          options: [
-            { text: "Exercising (被副詞修飾)", correct: true, feedback: "正確！Exercising regularly (規律地運動)。這裡副詞修飾動名詞內部的動詞性質。" },
-            { text: "Exercising (被形容詞修飾)", correct: false, feedback: "Regular exercising 雖然文法上存在，但在描述習慣動作時，Exercising regularly 更強調動作頻率。" }
-          ]
-        },
-        {
-          question: "I appreciate your ______ understanding.",
-          hint: "你的...理解。",
-          options: [
-            { text: "quick", correct: true, feedback: "正確！Your quick understanding. 把 understanding 當成名詞（理解力）。" },
-            { text: "quickly", correct: false, feedback: "錯誤。在所有格 your 之後，我們期待一個名詞片語。" }
-          ]
-        }
-      ]
+    .animate-fade-in {
+      animation: fadeIn 0.4s ease-out forwards;
     }
-  }
-];
-
-// -----------------------------------------------------------------------------
-// Components
-// -----------------------------------------------------------------------------
-
-const Button = ({ children, onClick, variant = 'primary', className = '', disabled = false }) => {
-  const baseStyle = "px-4 py-2 rounded-lg font-medium transition-all duration-200 flex items-center justify-center gap-2 transform active:scale-95";
-  const variants = {
-    primary: "bg-blue-600 text-white hover:bg-blue-700 shadow-md hover:shadow-lg disabled:bg-blue-300",
-    secondary: "bg-white text-gray-700 border border-gray-200 hover:border-blue-300 hover:bg-blue-50 shadow-sm",
-    outline: "border-2 border-blue-600 text-blue-600 hover:bg-blue-50",
-    ghost: "text-gray-600 hover:bg-gray-100",
-    success: "bg-green-100 text-green-700 border border-green-200",
-    error: "bg-red-100 text-red-700 border border-red-200"
-  };
-
-  return (
-    <button 
-      onClick={onClick} 
-      className={`${baseStyle} ${variants[variant]} ${className}`}
-      disabled={disabled}
-    >
-      {children}
-    </button>
-  );
-};
-
-const Card = ({ children, className = "" }) => (
-  <div className={`bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden ${className}`}>
-    {children}
-  </div>
-);
-
-const QuizSection = ({ data }) => {
-  const [currentQ, setCurrentQ] = useState(0);
-  const [selectedOption, setSelectedOption] = useState(null);
-  const [showFeedback, setShowFeedback] = useState(false);
-  const [score, setScore] = useState(0);
-  const [finished, setFinished] = useState(false);
-
-  const handleSelect = (idx) => {
-    if (showFeedback) return;
-    setSelectedOption(idx);
-    setShowFeedback(true);
-    if (data[currentQ].options[idx].correct) {
-      setScore(s => s + 1);
+    .animate-fade-in-down {
+      animation: fadeIn 0.3s ease-out forwards;
     }
-  };
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
 
-  const nextQuestion = () => {
-    if (currentQ < data.length - 1) {
-      setCurrentQ(c => c + 1);
-      setSelectedOption(null);
-      setShowFeedback(false);
-    } else {
-      setFinished(true);
-    }
-  };
+  <!-- React 渲染的根節點 -->
+  <div id="root"></div>
 
-  const restart = () => {
-    setCurrentQ(0);
-    setSelectedOption(null);
-    setShowFeedback(false);
-    setScore(0);
-    setFinished(false);
-  };
+  <!-- 主要的 React 程式碼 (type="text/babel" 很重要) -->
+  <script type="text/babel">
+    const { useState } = React;
 
-  if (finished) {
-    return (
-      <Card className="p-8 text-center animate-fade-in">
-        <div className="w-20 h-20 bg-yellow-100 text-yellow-500 rounded-full flex items-center justify-center mx-auto mb-4">
-          <Star size={40} fill="currentColor" />
-        </div>
-        <h3 className="text-2xl font-bold text-gray-800 mb-2">測驗完成！</h3>
-        <p className="text-gray-600 mb-6">你答對了 {score} / {data.length} 題</p>
-        <div className="flex justify-center">
-          <Button onClick={restart} variant="primary">
-            <RefreshCw size={18} /> 再練習一次
-          </Button>
-        </div>
-      </Card>
-    );
-  }
+    // -----------------------------------------------------------------------------
+    // SVG Icons (取代原本的 lucide-react，讓網頁無須打包即可運作)
+    // -----------------------------------------------------------------------------
+    const Activity = ({ size=20 }) => <svg width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>;
+    const Brain = ({ size=20 }) => <svg width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z"></path><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z"></path></svg>;
+    const Clock = ({ size=20 }) => <svg width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>;
+    const HelpCircle = ({ size=20 }) => <svg width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>;
+    const BookOpen = ({ size=20 }) => <svg width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>;
+    const ChevronRight = ({ size=18 }) => <svg width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>;
+    const CheckCircle = ({ size=20, className="" }) => <svg width={size} height={size} className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>;
+    const XCircle = ({ size=20, className="" }) => <svg width={size} height={size} className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>;
+    const Star = ({ size=40, fill="currentColor" }) => <svg width={size} height={size} fill={fill} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>;
+    const RefreshCw = ({ size=18 }) => <svg width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>;
 
-  const questionData = data[currentQ];
-
-  return (
-    <Card className="p-6 transition-all duration-300">
-      <div className="flex justify-between items-center mb-4 text-sm text-gray-500 font-medium">
-        <span>Question {currentQ + 1} of {data.length}</span>
-        <span>Score: {score}</span>
-      </div>
-
-      <h3 className="text-xl font-bold text-gray-800 mb-2">{questionData.question}</h3>
-      {questionData.hint && (
-        <p className="text-sm text-blue-500 bg-blue-50 inline-block px-3 py-1 rounded-full mb-6">
-          💡 提示: {questionData.hint}
-        </p>
-      )}
-
-      <div className="space-y-3">
-        {questionData.options.map((opt, idx) => {
-          let variant = "secondary";
-          if (showFeedback) {
-            if (idx === selectedOption) {
-              variant = opt.correct ? "success" : "error";
-            } else if (opt.correct) {
-              variant = "success"; // Show correct answer even if wrong selected
+    // -----------------------------------------------------------------------------
+    // Data & Content
+    // -----------------------------------------------------------------------------
+    const topics = [
+      {
+        id: 'participles',
+        title: '現在分詞 vs. 過去分詞',
+        shortTitle: '分詞大對決',
+        icon: <Activity size={20} />,
+        color: 'blue',
+        description: 'V-ing (主動/令人...) 與 V-ed (被動/感到...) 的核心差異。',
+        content: {
+          explanation: [
+            {
+              title: '基本概念：動作的方向',
+              text: '分詞雖然長得像動詞，但在這裡當形容詞用。',
+              comparison: {
+                left: { label: '現在分詞 (V-ing)', desc: '主動的動作 / 令人產生某種感覺的', example: 'The game is exciting. (遊戲令人興奮)' },
+                right: { label: '過去分詞 (V-ed)', desc: '被動的動作 / 感到某種感覺的', example: 'I am excited. (我感到興奮)' }
+              }
+            },
+            {
+              title: '快速判斷法',
+              text: '看主詞是「給予感覺的人事物」還是「接受感覺的人」。通常事物令人... (V-ing)，人感到... (V-ed)，但這不是絕對，重點在於「主動 vs 被動」。'
             }
-          }
+          ],
+          quiz: [
+            {
+              question: "The news was very ______.",
+              options: [
+                { text: "surprising", correct: true, feedback: "正確！新聞是「令人」驚訝的來源 (主動)。" },
+                { text: "surprised", correct: false, feedback: "錯誤。新聞本身不會「感到」驚訝。" }
+              ]
+            },
+            {
+              question: "The ______ leaves covered the ground.",
+              options: [
+                { text: "falling", correct: false, feedback: "Falling leaves 指正在飄落的葉子，但覆蓋地面的通常是已經掉落的。" },
+                { text: "fallen", correct: true, feedback: "正確！Fallen leaves 指「已經掉落」的落葉 (完成/被動狀態)。" }
+              ]
+            },
+            {
+              question: "I felt ______ after reading the report.",
+              options: [
+                { text: "confusing", correct: false, feedback: "這表示「我」這個人令人困惑，但在這裡是描述我的感受。" },
+                { text: "confused", correct: true, feedback: "正確！我覺得「感到」困惑 (接收感覺)。" }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        id: 'gerund_vs_participle',
+        title: '動名詞 vs. 現在分詞',
+        shortTitle: 'V-ing 雙胞胎',
+        icon: <Brain size={20} />,
+        color: 'emerald',
+        description: '都是 V-ing，到底是在當名詞 (Gerund) 還是形容詞 (Participle)？',
+        content: {
+          explanation: [
+            {
+              title: '核心差異：功能不同',
+              text: '雖然拼法一樣，但骨子裡的基因不同。',
+              comparison: {
+                left: { label: '動名詞 (Gerund)', desc: '功能 = 名詞。表示「用途」或「這件事本身」。', example: 'A sleeping bag (一個睡袋 = a bag for sleeping)' },
+                right: { label: '現在分詞 (Participle)', desc: '功能 = 形容詞/進行式。表示「正在...」的狀態。', example: 'A sleeping baby (一個正在睡的嬰兒 = a baby is sleeping)' }
+              }
+            },
+            {
+              title: '神奇口訣：換換看',
+              text: '試著把 V-ing 換位置或加字：\n1. 能改成 "for V-ing" 嗎？ -> 動名詞 (用途)\n2. 能改成 "is V-ing" 嗎？ -> 現在分詞 (動作)'
+            }
+          ],
+          quiz: [
+            {
+              question: "Look at the ______ dog!",
+              hint: "狗正在跑嗎？還是這是個用來跑的狗？",
+              options: [
+                { text: "running (現在分詞)", correct: true, feedback: "正確！因為 The dog is running. (動作進行中)" },
+                { text: "running (動名詞)", correct: false, feedback: "錯誤。如果這是動名詞，意思會變成「跑步專用狗」。" }
+              ]
+            },
+            {
+              question: "I need a pair of ______ shoes.",
+              hint: "鞋子正在跑嗎？還是這是用來跑的鞋子？",
+              options: [
+                { text: "running (現在分詞)", correct: false, feedback: "錯誤。鞋子本身不會自己跑。" },
+                { text: "running (動名詞)", correct: true, feedback: "正確！這是指 shoes FOR running (用途)。" }
+              ]
+            },
+            {
+              question: "______ is my favorite hobby.",
+              hint: "這裡當主詞。",
+              options: [
+                { text: "Swimming (現在分詞)", correct: false, feedback: "分詞當形容詞用，不能直接當主詞。" },
+                { text: "Swimming (動名詞)", correct: true, feedback: "正確！這裡把「游泳」這件事當成一個名詞概念。" }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        id: 'past_tense_vs_pp',
+        title: '過去式 vs. 過去分詞',
+        shortTitle: 'V-ed 雙胞胎',
+        icon: <Clock size={20} />,
+        color: 'orange',
+        description: '長得一模一樣，到底是「做動作」還是「被...」？',
+        content: {
+          explanation: [
+            {
+              title: '最大的陷阱：誰是動詞？',
+              text: '這兩個詞形通常相同 (played/played)，但在句子中的地位完全不同。',
+              comparison: {
+                left: { label: '過去式 (Past Tense)', desc: '它是國王 (主要動詞)。\n主詞 + V-ed。\n表示過去發生了某動作。', example: 'The girl invited her friends. (女孩邀請了她的朋友)' },
+                right: { label: '過去分詞 (P.P.)', desc: '它是隨從 (形容詞/修飾語)。\n名詞 + V-ed...\n表示「被...的」。', example: 'The girl invited to the party is shy. (被邀請去派對的女孩很害羞)' }
+              }
+            },
+            {
+              title: '黃金判斷法則：尋找動詞',
+              text: '看到一個 V-ed 時，先別急著翻譯成「做了...」。\n先往後看，**句後面還有沒有另一個動詞？**\n\n1. 如果後面沒有動詞 -> 這個 V-ed 就是過去式動詞。\n2. 如果後面還有一個動詞 (如 is, was, did) -> 前面這個 V-ed 90% 是過去分詞 (形容詞)，翻譯成「被...的」。'
+            }
+          ],
+          quiz: [
+            {
+              question: "The car ______ yesterday was expensive.",
+              hint: "往後看，句子後面還有一個動詞 'was' 嗎？",
+              options: [
+                { text: "repaired (過去式)", correct: false, feedback: "錯誤。如果這是過去式，句意變成「車子修理了昨天」，而且後面還有一個動詞 was，一句不能有兩個國王。" },
+                { text: "repaired (過去分詞)", correct: true, feedback: "正確！這裡是形容詞：The car (which was) repaired yesterday. (昨天被修的那台車) 是很貴的。" }
+              ]
+            },
+            {
+              question: "The student ______ the question quickly.",
+              hint: "句子後面還有其他動詞嗎？",
+              options: [
+                { text: "answered (過去式)", correct: true, feedback: "正確！這句後面沒有別的動詞了，所以 answered 就是主要動詞：學生回答了問題。" },
+                { text: "answered (過去分詞)", correct: false, feedback: "錯誤。如果是過去分詞，意思會變成「被回答的學生...」，且句子會缺少動詞。" }
+              ]
+            },
+            {
+              question: "The boy ______ by the dog cried loudly.",
+              hint: "看看句尾，有個 cried (哭了)。那 bitten 是什麼？",
+              options: [
+                { text: "bitten (過去式)", correct: false, feedback: "錯誤。男孩不能主動 'bitten' (咬) 狗，且後面已有動詞 cried。" },
+                { text: "bitten (過去分詞)", correct: true, feedback: "正確！The boy (who was) bitten by the dog... (被狗咬的那個男孩) 大聲哭了。" }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        id: 'modifiers',
+        title: 'V-ing 的修飾語：形容詞還是副詞？',
+        shortTitle: '誰來修飾 V-ing',
+        icon: <HelpCircle size={20} />,
+        color: 'purple',
+        description: '到底要用 Good cooking 還是 Cooking well？解析混合型態。',
+        content: {
+          explanation: [
+            {
+              title: '這取決於 V-ing 的「成份」',
+              text: 'V-ing 是一個光譜，有的偏向名詞，有的偏向動詞。',
+              comparison: {
+                left: { label: '偏向名詞 (動名詞)', desc: '當我們把動作視為一個「事件」或「類別」時。用形容詞 (Adj) 修飾。', example: 'His loud singing annoyed me. (他那大聲的歌唱/歌聲)' },
+                right: { label: '偏向動詞 (保留動詞力)', desc: '當我們強調「動作的執行方式」時。用副詞 (Adv) 修飾。', example: 'Singing loudly, he walked in. (大聲地唱著歌)' }
+              }
+            },
+            {
+              title: '深度解析：混合性質',
+              text: '如果是複合名詞 (Compound Noun)，絕對用形容詞（如 heavy smoking）。\n如果是動名詞片語受詞，通常用副詞（如 eating quickly）。\n\n口訣：看位置。在冠詞/所有格後面常接形容詞；在動詞位置常接副詞。'
+            }
+          ],
+          quiz: [
+            {
+              question: "His ______ driving caused the accident.",
+              hint: "這裡有 'His' (所有格)，把 driving 當成一個名詞事件。",
+              options: [
+                { text: "careless (形容詞)", correct: true, feedback: "正確！所有格 + 形容詞 + 動名詞。強調「他那粗心的駕駛行為」。" },
+                { text: "carelessly (副詞)", correct: false, feedback: "錯誤。如果你說 He was driving carelessly 就可以，但在 His 之後通常接名詞詞組。" }
+              ]
+            },
+            {
+              question: "______ regularly is good for health.",
+              hint: "這裡 Exercising 保留了動詞力量（做運動這個動作）。",
+              options: [
+                { text: "Exercising (被副詞修飾)", correct: true, feedback: "正確！Exercising regularly (規律地運動)。這裡副詞修飾動名詞內部的動詞性質。" },
+                { text: "Exercising (被形容詞修飾)", correct: false, feedback: "Regular exercising 雖然文法上存在，但在描述習慣動作時，Exercising regularly 更強調動作頻率。" }
+              ]
+            },
+            {
+              question: "I appreciate your ______ understanding.",
+              hint: "你的...理解。",
+              options: [
+                { text: "quick", correct: true, feedback: "正確！Your quick understanding. 把 understanding 當成名詞（理解力）。" },
+                { text: "quickly", correct: false, feedback: "錯誤。在所有格 your 之後，我們期待一個名詞片語。" }
+              ]
+            }
+          ]
+        }
+      }
+    ];
 
-          return (
-            <div key={idx} className="transition-all duration-300">
-              <button
-                onClick={() => handleSelect(idx)}
-                disabled={showFeedback}
-                className={`w-full text-left p-4 rounded-xl border-2 transition-all ${
-                  showFeedback 
-                    ? idx === selectedOption 
-                      ? opt.correct 
-                        ? 'bg-green-50 border-green-500 text-green-800' 
-                        : 'bg-red-50 border-red-500 text-red-800'
-                      : opt.correct 
-                        ? 'bg-green-50 border-green-300 text-green-700 opacity-70' 
-                        : 'bg-gray-50 border-gray-100 text-gray-400 opacity-50'
-                    : 'bg-white border-gray-200 hover:border-blue-400 hover:shadow-md'
-                }`}
-              >
-                <div className="flex justify-between items-center">
-                  <span className="font-medium">{opt.text}</span>
+    // -----------------------------------------------------------------------------
+    // Components
+    // -----------------------------------------------------------------------------
+    const Button = ({ children, onClick, variant = 'primary', className = '', disabled = false }) => {
+      const baseStyle = "px-4 py-2 rounded-lg font-medium transition-all duration-200 flex items-center justify-center gap-2 transform active:scale-95";
+      const variants = {
+        primary: "bg-blue-600 text-white hover:bg-blue-700 shadow-md hover:shadow-lg disabled:bg-blue-300",
+        secondary: "bg-white text-gray-700 border border-gray-200 hover:border-blue-300 hover:bg-blue-50 shadow-sm",
+        outline: "border-2 border-blue-600 text-blue-600 hover:bg-blue-50",
+        ghost: "text-gray-600 hover:bg-gray-100",
+        success: "bg-green-100 text-green-700 border border-green-200",
+        error: "bg-red-100 text-red-700 border border-red-200"
+      };
+
+      return (
+        <button 
+          onClick={onClick} 
+          className={`${baseStyle} ${variants[variant]} ${className}`}
+          disabled={disabled}
+        >
+          {children}
+        </button>
+      );
+    };
+
+    const Card = ({ children, className = "" }) => (
+      <div className={`bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden ${className}`}>
+        {children}
+      </div>
+    );
+
+    const QuizSection = ({ data }) => {
+      const [currentQ, setCurrentQ] = useState(0);
+      const [selectedOption, setSelectedOption] = useState(null);
+      const [showFeedback, setShowFeedback] = useState(false);
+      const [score, setScore] = useState(0);
+      const [finished, setFinished] = useState(false);
+
+      const handleSelect = (idx) => {
+        if (showFeedback) return;
+        setSelectedOption(idx);
+        setShowFeedback(true);
+        if (data[currentQ].options[idx].correct) {
+          setScore(s => s + 1);
+        }
+      };
+
+      const nextQuestion = () => {
+        if (currentQ < data.length - 1) {
+          setCurrentQ(c => c + 1);
+          setSelectedOption(null);
+          setShowFeedback(false);
+        } else {
+          setFinished(true);
+        }
+      };
+
+      const restart = () => {
+        setCurrentQ(0);
+        setSelectedOption(null);
+        setShowFeedback(false);
+        setScore(0);
+        setFinished(false);
+      };
+
+      if (finished) {
+        return (
+          <Card className="p-8 text-center animate-fade-in">
+            <div className="w-20 h-20 bg-yellow-100 text-yellow-500 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Star size={40} fill="currentColor" />
+            </div>
+            <h3 className="text-2xl font-bold text-gray-800 mb-2">測驗完成！</h3>
+            <p className="text-gray-600 mb-6">你答對了 {score} / {data.length} 題</p>
+            <div className="flex justify-center">
+              <Button onClick={restart} variant="primary">
+                <RefreshCw size={18} /> 再練習一次
+              </Button>
+            </div>
+          </Card>
+        );
+      }
+
+      const questionData = data[currentQ];
+
+      return (
+        <Card className="p-6 transition-all duration-300">
+          <div className="flex justify-between items-center mb-4 text-sm text-gray-500 font-medium">
+            <span>Question {currentQ + 1} of {data.length}</span>
+            <span>Score: {score}</span>
+          </div>
+
+          <h3 className="text-xl font-bold text-gray-800 mb-2">{questionData.question}</h3>
+          {questionData.hint && (
+            <p className="text-sm text-blue-500 bg-blue-50 inline-block px-3 py-1 rounded-full mb-6">
+              💡 提示: {questionData.hint}
+            </p>
+          )}
+
+          <div className="space-y-3">
+            {questionData.options.map((opt, idx) => {
+              let variant = "secondary";
+              if (showFeedback) {
+                if (idx === selectedOption) {
+                  variant = opt.correct ? "success" : "error";
+                } else if (opt.correct) {
+                  variant = "success"; // 顯示正確答案即使選錯了
+                }
+              }
+
+              return (
+                <div key={idx} className="transition-all duration-300">
+                  <button
+                    onClick={() => handleSelect(idx)}
+                    disabled={showFeedback}
+                    className={`w-full text-left p-4 rounded-xl border-2 transition-all ${
+                      showFeedback 
+                        ? idx === selectedOption 
+                          ? opt.correct 
+                            ? 'bg-green-50 border-green-500 text-green-800' 
+                            : 'bg-red-50 border-red-500 text-red-800'
+                          : opt.correct 
+                            ? 'bg-green-50 border-green-300 text-green-700 opacity-70' 
+                            : 'bg-gray-50 border-gray-100 text-gray-400 opacity-50'
+                        : 'bg-white border-gray-200 hover:border-blue-400 hover:shadow-md'
+                    }`}
+                  >
+                    <div className="flex justify-between items-center">
+                      <span className="font-medium">{opt.text}</span>
+                      {showFeedback && idx === selectedOption && (
+                        opt.correct ? <CheckCircle size={20} className="text-green-600"/> : <XCircle size={20} className="text-red-600"/>
+                      )}
+                    </div>
+                  </button>
+                  
                   {showFeedback && idx === selectedOption && (
-                    opt.correct ? <CheckCircle size={20} className="text-green-600"/> : <XCircle size={20} className="text-red-600"/>
+                    <div className={`mt-2 text-sm p-3 rounded-lg ${opt.correct ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'} animate-fade-in-down`}>
+                      {opt.feedback}
+                    </div>
                   )}
                 </div>
-              </button>
-              
-              {showFeedback && idx === selectedOption && (
-                <div className={`mt-2 text-sm p-3 rounded-lg ${opt.correct ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'} animate-fade-in-down`}>
-                  {opt.feedback}
+              );
+            })}
+          </div>
+
+          {showFeedback && (
+            <div className="mt-6 flex justify-end animate-fade-in">
+              <Button onClick={nextQuestion}>
+                下一題 <ChevronRight size={18} />
+              </Button>
+            </div>
+          )}
+        </Card>
+      );
+    };
+
+    const ExplanationSection = ({ content }) => (
+      <div className="space-y-6 animate-fade-in">
+        {content.explanation.map((item, idx) => (
+          <div key={idx} className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+            <h3 className="text-lg font-bold text-gray-800 mb-3 flex items-center gap-2">
+              <div className="w-1 h-6 bg-blue-500 rounded-full"></div>
+              {item.title}
+            </h3>
+            <p className="text-gray-600 mb-6 leading-relaxed whitespace-pre-line">{item.text}</p>
+            
+            {item.comparison && (
+              <div className="grid md:grid-cols-2 gap-4">
+                <div className="bg-blue-50 p-4 rounded-xl border border-blue-100">
+                  <h4 className="font-bold text-blue-800 mb-2">{item.comparison.left.label}</h4>
+                  <p className="text-sm text-blue-600 mb-2">{item.comparison.left.desc}</p>
+                  <div className="bg-white p-2 rounded text-sm text-gray-700 font-mono border-l-4 border-blue-400">
+                    {item.comparison.left.example}
+                  </div>
                 </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
-
-      {showFeedback && (
-        <div className="mt-6 flex justify-end animate-fade-in">
-          <Button onClick={nextQuestion}>
-            下一題 <ChevronRight size={18} />
-          </Button>
-        </div>
-      )}
-    </Card>
-  );
-};
-
-const ExplanationSection = ({ content }) => (
-  <div className="space-y-6 animate-fade-in">
-    {content.explanation.map((item, idx) => (
-      <div key={idx} className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-        <h3 className="text-lg font-bold text-gray-800 mb-3 flex items-center gap-2">
-          <div className="w-1 h-6 bg-blue-500 rounded-full"></div>
-          {item.title}
-        </h3>
-        <p className="text-gray-600 mb-6 leading-relaxed whitespace-pre-line">{item.text}</p>
-        
-        {item.comparison && (
-          <div className="grid md:grid-cols-2 gap-4">
-            <div className="bg-blue-50 p-4 rounded-xl border border-blue-100">
-              <h4 className="font-bold text-blue-800 mb-2">{item.comparison.left.label}</h4>
-              <p className="text-sm text-blue-600 mb-2">{item.comparison.left.desc}</p>
-              <div className="bg-white p-2 rounded text-sm text-gray-700 font-mono border-l-4 border-blue-400">
-                {item.comparison.left.example}
+                <div className="bg-purple-50 p-4 rounded-xl border border-purple-100">
+                  <h4 className="font-bold text-purple-800 mb-2">{item.comparison.right.label}</h4>
+                  <p className="text-sm text-purple-600 mb-2">{item.comparison.right.desc}</p>
+                  <div className="bg-white p-2 rounded text-sm text-gray-700 font-mono border-l-4 border-purple-400">
+                    {item.comparison.right.example}
+                  </div>
+                </div>
               </div>
+            )}
+          </div>
+        ))}
+      </div>
+    );
+
+    // -----------------------------------------------------------------------------
+    // Main Application
+    // -----------------------------------------------------------------------------
+    function App() {
+      const [activeTab, setActiveTab] = useState(topics[0].id);
+      const [mode, setMode] = useState('learn'); // 'learn' or 'quiz'
+
+      const currentTopic = topics.find(t => t.id === activeTab);
+
+      return (
+        <div className="min-h-screen font-sans pb-20">
+          {/* Header */}
+          <header className="bg-white shadow-sm sticky top-0 z-10">
+            <div className="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="bg-blue-600 text-white p-2 rounded-lg">
+                  <BookOpen size={20} />
+                </div>
+                <h1 className="font-bold text-xl text-gray-800">英文語法實驗室</h1>
+              </div>
+              <div className="text-sm text-gray-500 hidden sm:block">V-ing & V-ed 專題講座</div>
             </div>
-            <div className="bg-purple-50 p-4 rounded-xl border border-purple-100">
-              <h4 className="font-bold text-purple-800 mb-2">{item.comparison.right.label}</h4>
-              <p className="text-sm text-purple-600 mb-2">{item.comparison.right.desc}</p>
-              <div className="bg-white p-2 rounded text-sm text-gray-700 font-mono border-l-4 border-purple-400">
-                {item.comparison.right.example}
+          </header>
+
+          {/* Navigation Tabs */}
+          <div className="bg-white border-b border-gray-200">
+            <div className="max-w-4xl mx-auto px-4">
+              <div className="flex overflow-x-auto no-scrollbar gap-6 py-4">
+                {topics.map(topic => (
+                  <button
+                    key={topic.id}
+                    onClick={() => { setActiveTab(topic.id); setMode('learn'); }}
+                    className={`flex items-center gap-2 whitespace-nowrap pb-2 border-b-2 transition-colors ${
+                      activeTab === topic.id 
+                        ? `border-${topic.color}-500 text-${topic.color}-600 font-bold` 
+                        : 'border-transparent text-gray-500 hover:text-gray-700'
+                    }`}
+                  >
+                    {topic.icon}
+                    {topic.shortTitle}
+                  </button>
+                ))}
               </div>
             </div>
           </div>
-        )}
-      </div>
-    ))}
-  </div>
-);
 
-// -----------------------------------------------------------------------------
-// Main Application
-// -----------------------------------------------------------------------------
-
-export default function App() {
-  const [activeTab, setActiveTab] = useState(topics[0].id);
-  const [mode, setMode] = useState('learn'); // 'learn' or 'quiz'
-
-  const currentTopic = topics.find(t => t.id === activeTab);
-
-  return (
-    <div className="min-h-screen bg-gray-50 font-sans text-gray-800 pb-20">
-      {/* Header */}
-      <header className="bg-white shadow-sm sticky top-0 z-10">
-        <div className="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="bg-blue-600 text-white p-2 rounded-lg">
-              <BookOpen size={20} />
+          {/* Content Area */}
+          <main className="max-w-3xl mx-auto px-4 py-8">
+            
+            {/* Intro Banner */}
+            <div className={`bg-gradient-to-r from-${currentTopic.color}-500 to-${currentTopic.color}-600 rounded-2xl p-6 text-white mb-8 shadow-lg transition-all duration-500`}>
+              <h2 className="text-2xl font-bold mb-2">{currentTopic.title}</h2>
+              <p className={`text-${currentTopic.color}-100 opacity-90`}>{currentTopic.description}</p>
             </div>
-            <h1 className="font-bold text-xl text-gray-800">英文語法實驗室</h1>
-          </div>
-          <div className="text-sm text-gray-500 hidden sm:block">V-ing & V-ed 專題講座</div>
-        </div>
-      </header>
 
-      {/* Navigation Tabs (Mobile: Horizontal Scroll, Desktop: Centered) */}
-      <div className="bg-white border-b border-gray-200">
-        <div className="max-w-4xl mx-auto px-4">
-          <div className="flex overflow-x-auto no-scrollbar gap-6 py-4">
-            {topics.map(topic => (
+            {/* Mode Switcher */}
+            <div className="flex justify-center mb-8 bg-gray-200 p-1 rounded-xl w-fit mx-auto">
               <button
-                key={topic.id}
-                onClick={() => { setActiveTab(topic.id); setMode('learn'); }}
-                className={`flex items-center gap-2 whitespace-nowrap pb-2 border-b-2 transition-colors ${
-                  activeTab === topic.id 
-                    ? `border-${topic.color}-500 text-${topic.color}-600 font-bold` 
-                    : 'border-transparent text-gray-500 hover:text-gray-700'
+                onClick={() => setMode('learn')}
+                className={`px-6 py-2 rounded-lg text-sm font-bold transition-all ${
+                  mode === 'learn' ? 'bg-white text-gray-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'
                 }`}
               >
-                {topic.icon}
-                {topic.shortTitle}
+                觀念教學
               </button>
-            ))}
-          </div>
+              <button
+                onClick={() => setMode('quiz')}
+                className={`px-6 py-2 rounded-lg text-sm font-bold transition-all flex items-center gap-2 ${
+                  mode === 'quiz' ? 'bg-white text-gray-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'
+                }`}
+              >
+                互動挑戰
+                {mode !== 'quiz' && <span className="bg-red-500 w-2 h-2 rounded-full animate-pulse"></span>}
+              </button>
+            </div>
+
+            {/* Dynamic Content */}
+            <div className="transition-opacity duration-300 min-h-[400px]">
+              {mode === 'learn' ? (
+                <ExplanationSection content={currentTopic.content} />
+              ) : (
+                <QuizSection data={currentTopic.content.quiz} />
+              )}
+            </div>
+
+          </main>
+
+          {/* Footer */}
+          <footer className="text-center text-gray-400 py-8 text-sm">
+            <p>© 2024 語法實驗室 • 專為英文學習者設計</p>
+          </footer>
         </div>
-      </div>
+      );
+    }
 
-      {/* Content Area */}
-      <main className="max-w-3xl mx-auto px-4 py-8">
-        
-        {/* Intro Banner for Topic */}
-        <div className={`bg-gradient-to-r from-${currentTopic.color}-500 to-${currentTopic.color}-600 rounded-2xl p-6 text-white mb-8 shadow-lg transition-all duration-500`}>
-          <h2 className="text-2xl font-bold mb-2">{currentTopic.title}</h2>
-          <p className="text-${currentTopic.color}-100 opacity-90">{currentTopic.description}</p>
-        </div>
-
-        {/* Mode Switcher */}
-        <div className="flex justify-center mb-8 bg-gray-200 p-1 rounded-xl w-fit mx-auto">
-          <button
-            onClick={() => setMode('learn')}
-            className={`px-6 py-2 rounded-lg text-sm font-bold transition-all ${
-              mode === 'learn' ? 'bg-white text-gray-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'
-            }`}
-          >
-            觀念教學
-          </button>
-          <button
-            onClick={() => setMode('quiz')}
-            className={`px-6 py-2 rounded-lg text-sm font-bold transition-all flex items-center gap-2 ${
-              mode === 'quiz' ? 'bg-white text-gray-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'
-            }`}
-          >
-            互動挑戰
-            {mode !== 'quiz' && <span className="bg-red-500 w-2 h-2 rounded-full animate-pulse"></span>}
-          </button>
-        </div>
-
-        {/* Dynamic Content */}
-        <div className="transition-opacity duration-300 min-h-[400px]">
-          {mode === 'learn' ? (
-            <ExplanationSection content={currentTopic.content} />
-          ) : (
-            <QuizSection data={currentTopic.content.quiz} />
-          )}
-        </div>
-
-      </main>
-
-      {/* Footer */}
-      <footer className="text-center text-gray-400 py-8 text-sm">
-        <p>© 2024 語法實驗室 • 專為英文學習者設計</p>
-      </footer>
-
-      {/* CSS for custom animations/scrollbar */}
-      {/* Removed 'jsx' attribute to fix boolean attribute warning in console */}
-      <style>{`
-        .no-scrollbar::-webkit-scrollbar {
-          display: none;
-        }
-        .no-scrollbar {
-          -ms-overflow-style: none;
-          scrollbar-width: none;
-        }
-        @keyframes fadeIn {
-          from { opacity: 0; transform: translateY(10px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-fade-in {
-          animation: fadeIn 0.4s ease-out forwards;
-        }
-        .animate-fade-in-down {
-          animation: fadeIn 0.3s ease-out forwards;
-        }
-      `}</style>
-    </div>
-  );
-}
+    // 啟動 React 應用
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
